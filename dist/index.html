@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Panafrican Library Will Not Be Colonized | Reading Room 3D</title>
+    <meta name="description" content="A curatorial Reading Room conceived as a living archive of panafrican and diasporic publishing. Interactive 3D simulation.">
+  <script type="module" crossorigin src="/assets/index-Chc6ZIp-.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-B0n2Q2LT.css">
+</head>
+<body>
+    <div id="loading-screen" style="position: absolute; width: 100vw; height: 100vh; top: 0; left: 0; background: #1a1a1a; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; font-family: 'Times New Roman', Times, serif; transition: opacity 0.5s;">
+        <h1 style="font-size: 2rem; margin-bottom: 20px;">READING ROOM 3D</h1>
+        <div style="width: 300px; height: 10px; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; overflow: hidden; background: #333;">
+            <div id="loading-bar" style="width: 0%; height: 100%; background: #ffffff; transition: width 0.2s;"></div>
+        </div>
+        <div id="loading-text" style="margin-top: 15px; font-size: 0.9rem; letter-spacing: 1px;">INITIALIZING 0%</div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="info-panel">
+        <h1>The Panafrican Library Will Not Be Colonized</h1>
+        <h2>Reading Room • Interactive 3D</h2>
+        <p>A curatorial Reading Room conceived as a living archive of panafrican and diasporic publishing. A space to read, listen, and slow down.</p>
+        <div class="room-buttons">
+            <button class="room-btn" onclick="focusRoom('threeStarRoom')">Panafrican Library</button>
+            <button class="room-btn" onclick="focusRoom('specialSpecialRoom')">Sound Library</button>
+        </div>
+        <div class="room-descriptions">
+            <div class="room-desc" id="desc-THREE_STAR">
+                <strong>Panafrican Library</strong><br>
+                Curatorial selection of ~50 independent publications — zines, fanzines, essays, archives, catalogues, and experimental editions. AABF 10-year archives with posters, visuals, documents, and manifestos. Video space with filmed interviews with publishers and activists. Mapping African publishing networks across the continent.
+            </div>
+            <div class="room-desc" id="desc-SPECIAL_SPECIAL">
+                <strong>Sound Library</strong><br>
+                Audio/radio listening station with speakers, headphones, DJ table & vinyl. Screens with media players. Floor cushions and woven mats. Sound works from Afrikadaa collective and Station of Commons radio. Collective listening and reading sessions, performances, poetry.
+            </div>
+        </div>
+    </div>
+
+    <div id="controls-panel">
+        <div id="views-menu-container">
+            <!-- Dynamically populated from savedViews -->
+        </div>
+        <div class="control-section">
+            <button class="control-btn" onclick="startTour()"><span class="icon">🎬</span>Auto Tour</button>
+        </div>
+    </div>
+
+    <div id="dimensions-panel">
+        <h3>Room Dimensions (from floor plan)</h3>
+        <div class="dim-row">
+            <span class="dim-label">Panafrican Library</span>
+            <span class="dim-value">14'-3 13/16" × 25'-3¾" | 4.36m × 7.71m</span>
+        </div>
+        <div class="dim-row">
+            <span class="dim-label">Panafrican Library Area</span>
+            <span class="dim-value">335.9 sq ft | 33.6 m²</span>
+        </div>
+        <div class="dim-row">
+            <span class="dim-label">Sound Library</span>
+            <span class="dim-value">11'-5⅝" × 25'-3¾" | 3.49m × 7.71m</span>
+        </div>
+        <div class="dim-row">
+            <span class="dim-label">Sound Library Area</span>
+            <span class="dim-value">269.5 sq ft | 26.9 m²</span>
+        </div>
+        <div class="dim-row">
+            <span class="dim-label">Ceiling Height</span>
+            <span class="dim-value">12'-0" | 3.66m</span>
+        </div>
+        <div class="dim-row">
+            <span class="dim-label">Door Openings</span>
+            <span class="dim-value">3'-5⅛" × 7'-0" | 1.04m × 2.13m</span>
+        </div>
+        <div class="dim-row">
+            <span class="dim-label">Total Combined Area</span>
+            <span class="dim-value">605.4 sq ft | 60.5 m²</span>
+        </div>
+    </div>
+
+    <div id="credits">
+        <div style="margin-bottom: 8px; color: #888;">A project by</div>
+        <div><a href="http://www.afrikadaa.com/" target="_blank">Pascale Obolo / Afrikadaa</a></div>
+        <div><a href="http://coolhuntparis.com" target="_blank">Nalini Cazaux / Coolhunt Paris</a></div>
+        <div style="margin-top: 8px; color: #888;">3D Simulation by</div>
+        <div><a href="http://luvlab.io" target="_blank">Gordon Cyrus / Luvlab</a></div>
+    </div>
+
+    <div id="help-text">• Drag to rotate • Shift+Drag to pan • Scroll to zoom • WASD to move</div>
+
+    <div id="toggle-btns">
+        <button class="toggle-btn active" onclick="toggleGrid()" id="gridBtn">Grid</button>
+        <button class="toggle-btn active" onclick="toggleLabels()" id="labelsBtn">Labels</button>
+        <button class="toggle-btn active" onclick="toggleCeiling()" id="ceilingBtn">Ceiling</button>
+        <button class="toggle-btn active" onclick="toggleNearWall()" id="nearWallBtn">Hide Near Wall</button>
+        <button class="toggle-btn" onclick="toggleSurroundings()" id="surroundingsBtn">Corridor + Exterior</button>
+        <button class="toggle-btn" onclick="toggleWireframe()" id="wireframeBtn">Wireframe</button>
+    </div>
+
+    <button id="capture-btn" onclick="captureScreenshot()">📷 Capture</button>
+    <button id="moodboard-btn" onclick="toggleMoodboard()">🎨 Mood Board</button>
+    <button id="decorator-btn" onclick="toggleDecorator()">🛋️ Decorator</button>
+    <button id="render-btn" onclick="openRenderModal()">✨ AI Render</button>
+    <button id="admin-btn" onclick="toggleAdminLogin()">🔐 Admin</button>
+    <div id="admin-profile" style="display:none;">
+        <span id="admin-name" onclick="toggleAdminPanel()" style="cursor:pointer;">👤 Admin</span>
+        <button id="admin-logout-btn" onclick="logoutAdmin()">Logout</button>
+    </div>
+
+    <!-- Mood Board Modal -->
+    <div id="moodboard-modal" class="modal-hidden">
+        <div class="modal-content">
+            <button class="modal-close" onclick="toggleMoodboard()">✕</button>
+            <h2>Reference Images & Mood Board</h2>
+            <p>Design inspiration for The Panafrican Library Reading Room — Afrikadaa × Coolhunt Paris</p>
+
+            <!-- Toolbar -->
+            <div class="moodboard-toolbar">
+                <button class="moodboard-toolbar-btn" onclick="toggleMoodboardEdit()" id="edit-mode-btn">✏️ Edit Mode</button>
+                <button class="moodboard-toolbar-btn primary" onclick="toggleAddImageForm()" id="add-image-btn">➕ Add Image</button>
+                <span id="category-filter-buttons">
+                    <!-- Dynamically rendered category filters -->
+                </span>
+                <button class="moodboard-toolbar-btn" onclick="toggleCategoryManager()" id="manage-categories-btn" title="Manage Categories">⚙️</button>
+            </div>
+
+            <!-- Category Manager -->
+            <div class="category-manager" id="category-manager" style="display:none; background: rgba(0,0,0,0.8); padding: 15px; border-radius: 6px; margin-bottom: 15px;">
+                <h4 style="color: #fff; margin-bottom: 10px;">Manage Categories</h4>
+                <div id="category-list" style="margin-bottom: 10px;">
+                    <!-- Rendered by JS -->
+                </div>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                    <input type="text" id="new-category-value" placeholder="category-key" style="width: 100px; padding: 6px; font-size: 11px; border: 1px solid #444; border-radius: 3px; background: #1a1a1a; color: #fff;">
+                    <input type="text" id="new-category-label" placeholder="Category Label" style="flex: 1; padding: 6px; font-size: 11px; border: 1px solid #444; border-radius: 3px; background: #1a1a1a; color: #fff;">
+                    <button class="moodboard-toolbar-btn primary" onclick="addCategory()" style="padding: 6px 10px;">Add</button>
+                </div>
+            </div>
+
+            <!-- Add Image Form -->
+            <div class="add-image-form" id="add-image-form">
+                <div class="drop-zone" id="drop-zone" onclick="document.getElementById('image-file-input').click()">
+                    📷 Drag & drop images here or click to browse<br>
+                    <span style="font-size: 10px; color: #888;">Select multiple files at once!</span>
+                </div>
+                <input type="file" id="image-file-input" accept="image/*" multiple style="display:none" onchange="handleMultiImageSelect(event)">
+                <div id="upload-queue" style="display:none; max-height: 150px; overflow-y: auto; margin: 8px 0; padding: 8px; background: rgba(0,0,0,0.3); border-radius: 4px;">
+                    <!-- Upload queue will be shown here -->
+                </div>
+                <input type="text" id="new-image-url" placeholder="Or paste image URL...">
+                <input type="text" id="new-image-title" placeholder="Image title / description (for single upload)">
+                <select id="new-image-category">
+                    <!-- Rendered by JS -->
+                </select>
+                <div style="display: flex; gap: 10px;">
+                    <button class="moodboard-toolbar-btn primary" onclick="addMoodboardImage()" style="flex:1" id="add-single-btn">Add Image</button>
+                    <button class="moodboard-toolbar-btn primary" onclick="addAllQueuedImages()" style="flex:1; display:none;" id="add-all-btn">➕ Add All (<span id="queue-count">0</span>)</button>
+                    <button class="moodboard-toolbar-btn" onclick="toggleAddImageForm()" style="flex:1">Cancel</button>
+                </div>
+            </div>
+
+            <!-- Edit Image Modal -->
+            <div id="edit-image-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center;">
+                <div style="background:#222; padding:20px; border-radius:8px; max-width:400px; width:90%;">
+                    <h3 style="color:#fff; margin-bottom:15px;">Edit Image Details</h3>
+                    <input type="hidden" id="edit-image-index">
+                    <div style="margin-bottom:10px;">
+                        <label style="color:#888; font-size:11px;">Title</label>
+                        <input type="text" id="edit-image-title" style="width:100%; padding:8px; font-size:12px; border:1px solid #444; border-radius:4px; background:#1a1a1a; color:#fff; margin-top:4px;">
+                    </div>
+                    <div style="margin-bottom:15px;">
+                        <label style="color:#888; font-size:11px;">Category</label>
+                        <select id="edit-image-category" style="width:100%; padding:8px; font-size:12px; border:1px solid #444; border-radius:4px; background:#1a1a1a; color:#fff; margin-top:4px;">
+                            <!-- Rendered by JS -->
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button class="moodboard-toolbar-btn primary" onclick="saveImageEdit()" style="flex:1;">Save</button>
+                        <button class="moodboard-toolbar-btn" onclick="closeImageEdit()" style="flex:1;">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reference Images Gallery (first, full width) -->
+            <div class="moodboard-section">
+                <h3>📸 Reference Images <span id="image-count" style="color:#888; font-weight:normal;"></span></h3>
+                <div class="reference-upload-zone" id="reference-drop-zone" style="border: 2px dashed #444; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 15px; cursor: pointer; transition: all 0.3s;">
+                    <div style="font-size: 24px; margin-bottom: 8px;">📷</div>
+                    <div style="color: #aaa; font-size: 13px;">Drag & drop images here or click to browse</div>
+                    <div style="color: #666; font-size: 11px; margin-top: 4px;">Select multiple files at once!</div>
+                    <input type="file" id="reference-file-input" accept="image/*" multiple style="display:none;">
+                </div>
+                <div id="reference-upload-queue" style="display:none; max-height: 120px; overflow-y: auto; margin-bottom: 15px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 6px;">
+                    <!-- Upload queue preview -->
+                </div>
+                <div id="reference-upload-actions" style="display:none; margin-bottom: 15px;">
+                    <select id="reference-category-select" style="padding: 8px; font-size: 12px; border: 1px solid #444; border-radius: 4px; background: #1a1a1a; color: #fff; margin-right: 10px;">
+                        <!-- Categories rendered by JS -->
+                    </select>
+                    <button class="moodboard-toolbar-btn primary" onclick="addAllReferenceImages()" style="padding: 8px 16px;">➕ Add All (<span id="reference-queue-count">0</span>)</button>
+                    <button class="moodboard-toolbar-btn" onclick="clearReferenceQueue()" style="padding: 8px 16px; margin-left: 5px;">Clear</button>
+                </div>
+                <div class="moodboard-images" id="moodboard-gallery">
+                    <!-- Images will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="moodboard-grid">
+                <!-- Color Palette & Patterns -->
+                <div class="moodboard-section">
+                    <h3>🎨 Color Palette <button class="section-edit-btn" onclick="toggleColorPaletteEdit()" id="color-edit-btn">✏️</button></h3>
+                    <p style="font-size: 11px; color: #666; margin-bottom: 8px;">Based on Panafrican reference imagery</p>
+                    <div class="color-palette" id="color-palette-container">
+                        <!-- Colors rendered by JS -->
+                    </div>
+                    <div class="color-add-form" id="color-add-form" style="display:none;">
+                        <input type="color" id="new-color-value" value="#fd7e14">
+                        <input type="text" id="new-color-name" placeholder="Color name..." style="flex:1; padding:4px; font-size:11px; border:1px solid #444; border-radius:3px; background:#1a1a1a; color:#fff;">
+                        <button class="moodboard-toolbar-btn primary" onclick="addColorSwatch()" style="padding:4px 8px; font-size:10px;">Add</button>
+                    </div>
+
+                    <!-- Patterns (under Color Palette) -->
+                    <h4 style="margin-top: 15px; margin-bottom: 8px; color: #fff; font-size: 13px;">🌍 Patterns <button class="section-edit-btn" onclick="togglePatternEdit()" id="pattern-edit-btn">✏️</button></h4>
+                    <div class="pattern-grid" id="pattern-grid-container" style="display: grid; grid-template-columns: repeat(auto-fill, 80px); gap: 5px;">
+                        <!-- Patterns rendered by JS -->
+                    </div>
+                    <p style="font-size: 10px; color: #888; margin-top: 6px;">Drag patterns onto furniture • Ankara • Kente • Adinkra</p>
+                    <div class="pattern-add-form" id="pattern-add-form" style="display:none; margin-top:8px;">
+                        <input type="text" id="new-pattern-name" placeholder="Pattern name..." style="width:100%; padding:4px; font-size:11px; border:1px solid #444; border-radius:3px; background:#1a1a1a; color:#fff; margin-bottom:4px;">
+                        <input type="file" id="new-pattern-file" accept="image/*" multiple style="width:100%; padding:4px; font-size:11px; border:1px solid #444; border-radius:3px; background:#1a1a1a; color:#fff; margin-bottom:4px;">
+                        <div style="display:flex; gap:4px;">
+                            <button class="moodboard-toolbar-btn primary" onclick="addPatternFromFile()" style="padding:4px 8px; font-size:10px; flex:1;">📁 Add from File(s)</button>
+                            <button class="moodboard-toolbar-btn" onclick="loadPatternsFromFolder()" style="padding:4px 8px; font-size:10px; flex:1;">📂 Load Folder</button>
+                        </div>
+                        <input type="text" id="new-pattern-url" placeholder="...or paste image URL" style="width:100%; padding:4px; font-size:11px; border:1px solid #444; border-radius:3px; background:#1a1a1a; color:#fff; margin-top:4px; margin-bottom:4px;">
+                        <button class="moodboard-toolbar-btn" onclick="addPatternSwatch()" style="padding:4px 8px; font-size:10px; width:100%;">🔗 Add from URL</button>
+                    </div>
+                </div>
+
+                <!-- Key Furniture & Room Functions -->
+                <div class="moodboard-section">
+                    <h3>🛋️ Key Furniture <button class="section-edit-btn" onclick="toggleFurnitureEdit()" id="furniture-edit-btn">✏️</button></h3>
+                    <div id="furniture-list-container">
+                        <!-- Furniture items rendered by JS -->
+                    </div>
+                    <div class="furniture-add-form" id="furniture-add-form" style="display:none; margin-top:8px;">
+                        <input type="text" id="new-furniture-emoji" placeholder="Emoji" style="width:40px; padding:4px; font-size:11px; border:1px solid #444; border-radius:3px; background:#1a1a1a; color:#fff;">
+                        <input type="text" id="new-furniture-text" placeholder="Furniture description..." style="flex:1; padding:4px; font-size:11px; border:1px solid #444; border-radius:3px; background:#1a1a1a; color:#fff;">
+                        <button class="moodboard-toolbar-btn primary" onclick="addFurnitureItem()" style="padding:4px 8px; font-size:10px;">Add</button>
+                    </div>
+
+                    <!-- Room Functions (under Key Furniture) -->
+                    <h4 style="margin-top: 15px; margin-bottom: 8px; color: #fff; font-size: 13px;">📍 Room Functions <button class="section-edit-btn" onclick="toggleFunctionsEdit()" id="functions-edit-btn">✏️</button></h4>
+                    <div class="layout-info" id="functions-container" style="font-size: 12px;">
+                        <!-- Room functions rendered by JS -->
+                    </div>
+                    <div class="functions-add-form" id="functions-add-form" style="display:none; margin-top:8px;">
+                        <input type="text" id="new-function-title" placeholder="Section title..." style="width:100%; padding:4px; font-size:11px; border:1px solid #444; border-radius:3px; background:#1a1a1a; color:#fff; margin-bottom:4px;">
+                        <textarea id="new-function-text" placeholder="Description..." style="width:100%; padding:4px; font-size:11px; border:1px solid #444; border-radius:3px; background:#1a1a1a; color:#fff; resize:vertical; min-height:40px;"></textarea>
+                        <button class="moodboard-toolbar-btn primary" onclick="addFunctionItem()" style="padding:4px 8px; font-size:10px; width:100%; margin-top:4px;">Add Section</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slideshow Modal -->
+    <div id="slideshow-modal">
+        <button class="slideshow-close" onclick="closeSlideshow()">✕</button>
+        <div class="slideshow-image-container">
+            <img id="slideshow-image" src="" alt="Reference image">
+        </div>
+        <div class="slideshow-caption" id="slideshow-caption"></div>
+        <div class="slideshow-controls">
+            <button class="slideshow-btn nav" onclick="slideshowNav(-1)">←</button>
+            <span class="slideshow-info" id="slideshow-info">1 / 6</span>
+            <button class="slideshow-btn nav" onclick="slideshowNav(1)">→</button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal">
+        <div class="login-box">
+            <h2>🔐 Admin Login</h2>
+            <p>Enter your authorized email to access admin features</p>
+            <input type="email" id="login-email" class="login-input" placeholder="your@email.com" onkeypress="if(event.key==='Enter')attemptLogin()">
+            <button class="login-submit" onclick="attemptLogin()">Login</button>
+            <button class="login-submit login-cancel" onclick="closeLoginModal()">Cancel</button>
+            <div id="login-error" class="login-error"></div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel">
+        <div class="admin-header">
+            <div>
+                <h2>🛠️ Admin Panel</h2>
+                <div class="admin-user" id="admin-user-name">Logged in as: Admin</div>
+            </div>
+            <button class="admin-close" onclick="toggleAdminPanel()">✕</button>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="switchAdminTab('layouts')">Layouts</button>
+            <button class="admin-tab" onclick="switchAdminTab('views')">Views</button>
+            <button class="admin-tab" onclick="switchAdminTab('moodboard')">Mood Board</button>
+            <button class="admin-tab" onclick="switchAdminTab('renders')">AI Renders</button>
+        </div>
+
+        <div class="admin-content" id="admin-tab-layouts">
+            <div class="admin-section">
+                <h3>Save Current Layout</h3>
+                <div class="admin-input-group">
+                    <label>Configuration Name</label>
+                    <input type="text" class="admin-input" id="layout-name" placeholder="e.g., Opening Night Setup">
+                </div>
+                <div class="admin-input-group">
+                    <label>Description (optional)</label>
+                    <input type="text" class="admin-input" id="layout-description" placeholder="e.g., With all furniture in place">
+                </div>
+                <button class="admin-btn admin-btn-primary" onclick="saveAdminLayout()">💾 Save Layout</button>
+                <button class="admin-btn admin-btn-secondary" onclick="exportLayoutFile()">📤 Export JSON</button>
+                <button class="admin-btn admin-btn-secondary" onclick="importLayoutFile()">📥 Import JSON</button>
+                <input type="file" id="import-layout-input" accept=".json" style="display:none" onchange="handleLayoutImport(event)">
+            </div>
+
+            <div class="admin-section">
+                <h3>Saved Layouts <span id="layouts-count" style="color:#888; font-weight:normal;"></span></h3>
+                <p style="font-size: 10px; color: #666; margin-bottom: 10px;">Drag to reorder • Click to load</p>
+                <div class="saved-config-list" id="saved-layouts-list">
+                    <div style="color: #666; font-size: 12px; padding: 10px;">No layouts saved yet</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-content" id="admin-tab-views" style="display:none;">
+            <div class="admin-section">
+                <h3>Save Current View</h3>
+                <div class="admin-input-group">
+                    <label>View Name</label>
+                    <input type="text" class="admin-input" id="view-name" placeholder="e.g., Window Corner">
+                </div>
+                <div class="admin-input-group">
+                    <label>Description (optional)</label>
+                    <input type="text" class="admin-input" id="view-description" placeholder="Brief description">
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <div class="admin-input-group" style="flex:0 0 60px;">
+                        <label>Icon</label>
+                        <input type="text" class="admin-input" id="view-icon" placeholder="🏠" value="📷" style="text-align:center; font-size:16px;">
+                    </div>
+                    <div class="admin-input-group" style="flex:1;">
+                        <label>Category (groups views in menu)</label>
+                        <select class="admin-input" id="view-category">
+                            <option value="Overview">Overview</option>
+                            <option value="Panafrican Library">Panafrican Library</option>
+                            <option value="Sound Library">Sound Library</option>
+                            <option value="Custom">Custom</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="admin-btn admin-btn-primary" onclick="saveAdminView()">📍 Save Current View</button>
+            </div>
+
+            <div class="admin-section">
+                <h3>Saved Views <span id="views-count" style="color:#888; font-weight:normal;"></span></h3>
+                <p style="font-size: 10px; color: #666; margin-bottom: 10px;">Drag to reorder • Click to apply</p>
+                <div class="saved-config-list" id="saved-views-list">
+                    <div style="color: #666; font-size: 12px; padding: 10px;">Loading views...</div>
+                </div>
+                <button class="admin-btn admin-btn-secondary" style="margin-top:8px; width:100%;" onclick="resetDefaultViews()">Reset to Default Views</button>
+            </div>
+
+            <div class="admin-section">
+                <h3>Current Camera Position</h3>
+                <div id="camera-position-display" style="font-family: monospace; font-size: 11px; color: #888; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 4px;">
+                    Position: (0, 0, 0)<br>
+                    Target: (0, 0, 0)
+                </div>
+                <button class="admin-btn admin-btn-secondary" style="margin-top:10px; width:100%;" onclick="updateCameraDisplay()">🔄 Refresh Position</button>
+            </div>
+        </div>
+
+        <div class="admin-content" id="admin-tab-moodboard" style="display:none;">
+            <div class="admin-section">
+                <h3>Add Mood Board Entry</h3>
+                <div class="admin-input-group">
+                    <label>Title</label>
+                    <input type="text" class="admin-input" id="mood-title" placeholder="e.g., Color Inspiration">
+                </div>
+                <div class="admin-input-group">
+                    <label>Image URL</label>
+                    <input type="text" class="admin-input" id="mood-image-url" placeholder="https://...">
+                </div>
+                <div class="admin-input-group">
+                    <label>Description</label>
+                    <textarea class="admin-input admin-textarea" id="mood-description" placeholder="Describe this reference..."></textarea>
+                </div>
+                <div class="admin-input-group">
+                    <label>Category</label>
+                    <select class="admin-input" id="mood-category">
+                        <option value="inspiration">Inspiration</option>
+                        <option value="colors">Colors</option>
+                        <option value="furniture">Furniture</option>
+                        <option value="art">Artwork</option>
+                        <option value="layout">Layout</option>
+                    </select>
+                </div>
+                <button class="admin-btn admin-btn-primary" onclick="saveMoodEntry()">➕ Add to Mood Board</button>
+            </div>
+
+            <div class="admin-section">
+                <h3>Saved Mood Board Entries</h3>
+                <div class="saved-config-list" id="saved-mood-list">
+                    <div style="color: #666; font-size: 12px; padding: 10px;">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-content" id="admin-tab-renders" style="display:none;">
+            <div class="admin-section">
+                <h3>AI Render History</h3>
+                <p style="font-size: 11px; color: #888; margin-bottom: 15px;">Generated photorealistic renders of your room designs</p>
+                <div class="saved-config-list" id="saved-renders-list">
+                    <div style="color: #666; font-size: 12px; padding: 10px;">No renders yet. Click "AI Render" to generate one.</div>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Render Settings</h3>
+                <div class="admin-input-group">
+                    <label>Default Style</label>
+                    <select class="admin-input" id="default-render-style">
+                        <option value="photorealistic">Photorealistic</option>
+                        <option value="warm-cozy">Warm & Cozy</option>
+                        <option value="editorial">Editorial Magazine</option>
+                        <option value="sketch">Architectural Sketch</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <button class="admin-btn admin-btn-secondary" onclick="logoutAdmin()" style="width: 100%;">🚪 Logout</button>
+        </div>
+    </div>
+
+    <!-- Render Modal -->
+    <div id="render-modal">
+        <div class="render-box">
+            <h2>✨ AI Photorealistic Render</h2>
+            <p>Transform your 3D scene into a stunning photorealistic image using Nano Banana AI</p>
+
+            <div class="render-views-label">Quick Views — click to switch &amp; capture</div>
+            <div class="render-views-bar" id="render-views-bar">
+                <!-- Populated dynamically from savedViews -->
+            </div>
+
+            <div class="render-preview">
+                <div class="render-preview-box">
+                    <h4>Current 3D View</h4>
+                    <div class="render-preview-img" id="render-input-preview">
+                        Capture will appear here
+                    </div>
+                </div>
+                <div class="render-preview-box">
+                    <h4>AI Generated Render</h4>
+                    <div class="render-preview-img" id="render-output-preview">
+                        Generated image will appear here
+                    </div>
+                </div>
+            </div>
+
+            <div class="render-options">
+                <div>
+                    <label style="font-size: 11px; color: #888; display: block; margin-bottom: 8px;">Render Style</label>
+                    <div class="render-style-grid">
+                        <button class="render-style-btn active" onclick="selectRenderStyle('photorealistic', this)">📸 Photo</button>
+                        <button class="render-style-btn" onclick="selectRenderStyle('warm-cozy', this)">🌅 Warm</button>
+                        <button class="render-style-btn" onclick="selectRenderStyle('editorial', this)">📰 Editorial</button>
+                        <button class="render-style-btn" onclick="selectRenderStyle('sketch', this)">✏️ Sketch</button>
+                    </div>
+                </div>
+                <div>
+                    <label style="font-size: 11px; color: #888; display: block; margin-bottom: 8px;">Custom Prompt (optional)</label>
+                    <input type="text" class="admin-input" id="render-custom-prompt" placeholder="Add specific instructions...">
+                </div>
+            </div>
+
+            <div id="render-status" class="render-status" style="display: none;">
+                <span class="render-spinner"></span>
+                <span id="render-status-text">Generating render...</span>
+            </div>
+
+            <div class="render-actions">
+                <button class="render-btn-generate" id="generate-render-btn" onclick="generateRender()">
+                    🎨 Generate Photorealistic Render
+                </button>
+                <button class="render-btn-close" onclick="closeRenderModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Decorator Panel -->
+    <div id="decorator-panel">
+        <div class="decorator-header">
+            <h2>🛋️ Room Decorator</h2>
+            <button class="decorator-close" onclick="toggleDecorator()">✕</button>
+        </div>
+
+        <div id="selected-item-info">
+            <h4>Selected: <span id="selected-name">None</span></h4>
+            <div class="item-controls">
+                <button class="item-control-btn" onclick="moveItem(-0.2, 0)">← X</button>
+                <button class="item-control-btn" onclick="moveItem(0.2, 0)">X →</button>
+                <button class="item-control-btn" onclick="moveItem(0, -0.2)">↑ Z</button>
+                <button class="item-control-btn" onclick="moveItem(0, 0.2)">Z ↓</button>
+                <button class="item-control-btn" onclick="moveItemY(0.1)">↑ Y</button>
+                <button class="item-control-btn" onclick="moveItemY(-0.1)">↓ Y</button>
+                <button class="item-control-btn" onclick="rotateItem(15)">↻ Y</button>
+                <button class="item-control-btn" onclick="rotateItem(-15)">↺ Y</button>
+                <button class="item-control-btn" onclick="tiltItem(5)">⤴ Tilt</button>
+                <button class="item-control-btn" onclick="tiltItem(-5)">⤵ Tilt</button>
+                <button class="item-control-btn" onclick="snapToWall()" title="Snap to nearest wall">🧲 Wall</button>
+                <button class="item-control-btn danger" onclick="deleteItem()">🗑️</button>
+            </div>
+            <div class="item-controls" style="margin-top:4px;">
+                <button class="item-control-btn" onclick="undoAction()" title="Undo (Ctrl/Cmd+Z)">↩ Undo</button>
+                <button class="item-control-btn" onclick="redoAction()" title="Redo (Ctrl/Cmd+Shift+Z)">↪ Redo</button>
+            </div>
+            <div id="poster-size-controls" style="display:none; margin-top:8px; padding:8px; background:#1a1a1a; border-radius:6px;">
+                <div style="font-size:10px; color:#aaa; margin-bottom:6px;">📐 Poster Size</div>
+                <div style="display:flex; align-items:center; gap:6px; font-size:11px;">
+                    <label style="color:#888;">H:</label>
+                    <input type="number" id="placed-poster-h" min="10" max="300" step="5" style="width:48px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:3px; padding:3px; font-size:11px;" onchange="resizePlacedPoster()">
+                    <span style="color:#666;">cm</span>
+                    <label style="color:#888; margin-left:6px;">W:</label>
+                    <span id="placed-poster-w" style="color:#fff;">—</span>
+                    <span style="color:#666;">cm</span>
+                </div>
+            </div>
+            <div style="font-size:9px; color:#888; margin-top:8px;">
+                Keys: R=rotate, T=tilt, W=wall, Del=delete | Ctrl+Z undo, Ctrl+Shift+Z redo
+            </div>
+
+            <!-- TEXTURE CUSTOMIZATION PANEL -->
+            <div id="texture-panel" style="margin-top:12px; padding:10px; background:#1a1a1a; border-radius:6px; display:none;">
+                <h5 style="margin:0 0 8px 0; font-size:11px; color:#ffd700;">🎨 Apply Texture</h5>
+                <div id="texture-surfaces" style="margin-bottom:8px;">
+                    <label style="font-size:10px; color:#888;">Surface:</label>
+                    <select id="surface-select" style="width:100%; padding:4px; font-size:10px; background:#2a2a2a; color:#fff; border:1px solid #444; border-radius:3px; margin-top:4px;">
+                        <option value="all">All Surfaces</option>
+                        <option value="cushions">Cushions Only</option>
+                        <option value="top">Top Surface</option>
+                        <option value="sides">Side Surfaces</option>
+                    </select>
+                </div>
+                <div id="texture-patterns-mini" style="display:grid; grid-template-columns:repeat(5,1fr); gap:4px; max-height:120px; overflow-y:auto;">
+                    <!-- Populated by JS -->
+                </div>
+                <div style="margin-top:8px; display:flex; gap:4px;">
+                    <button class="item-control-btn" onclick="resetFurnitureTexture()" style="flex:1; font-size:9px;">Reset</button>
+                    <button class="item-control-btn" onclick="randomizeFurnitureTexture()" style="flex:1; font-size:9px;">Random</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CUSTOM UPLOADS AT TOP -->
+        <div class="decorator-category" id="cat-custom3d">
+            <h3 onclick="toggleCategory('cat-custom3d')">📦 Custom 3D Models</h3>
+            <div class="upload-section">
+                <div class="file-drop-zone" id="model-drop-zone" onclick="document.getElementById('model-file-input').click()">
+                    <div class="drop-icon">📦</div>
+                    <div class="drop-text">Drop 3D model files here or click to browse</div>
+                    <div class="drop-formats">Supports: GLB, GLTF, OBJ • Multiple files OK</div>
+                </div>
+                <input type="file" id="model-file-input" accept=".glb,.gltf,.obj" multiple style="display:none" onchange="handleModelUpload(event)">
+                <input type="text" id="model-name-input" class="edit-inline-input" placeholder="Model name (optional)" style="margin-bottom: 8px;">
+                <div class="uploaded-models-list" id="uploaded-models-list">
+                    <!-- Uploaded models appear here -->
+                </div>
+            </div>
+            <div class="item-grid" id="custom-models-grid">
+                <!-- Custom model cards appear here -->
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-custom-posters">
+            <h3 onclick="toggleCategory('cat-custom-posters')">🖼️ Custom Posters</h3>
+            <div class="upload-section">
+                <div class="file-drop-zone" id="poster-drop-zone" onclick="document.getElementById('poster-file-input').click()">
+                    <div class="drop-icon">🖼️</div>
+                    <div class="drop-text">Drop images here to create wall posters</div>
+                    <div class="drop-formats">Supports: JPG, PNG, WebP • Multiple files OK</div>
+                </div>
+                <input type="file" id="poster-file-input" accept="image/*" multiple style="display:none" onchange="handlePosterUpload(event)">
+                <div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:11px; color:#aaa;">
+                    <label>Height:</label>
+                    <input type="number" id="poster-height-cm" value="80" min="10" max="300" step="5" style="width:50px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:3px; padding:3px 4px; font-size:11px;">
+                    <span>cm</span>
+                    <span style="color:#666; margin-left:4px;">(width auto from aspect)</span>
+                </div>
+            </div>
+            <div class="item-grid" id="custom-posters-grid">
+                <!-- Custom poster cards appear here -->
+            </div>
+        </div>
+
+        <!-- PANAFRICAN LIBRARY FURNITURE -->
+        <div class="decorator-category" id="cat-banquette">
+            <h3 onclick="toggleCategory('cat-banquette')">📚 Banquette-Shelf Units</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('banquette-shelf-short')">
+                    <div class="item-preview">🪑📖</div>
+                    <div class="item-name">Short (1.8m)</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('banquette-shelf-medium')">
+                    <div class="item-preview">🪑📚</div>
+                    <div class="item-name">Medium (2.4m)</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('banquette-shelf-long')">
+                    <div class="item-preview">🪑📚📚</div>
+                    <div class="item-name">Long (3.2m)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-record-tables">
+            <h3 onclick="toggleCategory('cat-record-tables')">💿 Vinyl Record Tables</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('record-table-ngoma')">
+                    <div class="item-preview">🔴</div>
+                    <div class="item-name">Ngoma (Red)</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('record-table-bantou')">
+                    <div class="item-preview">🔵</div>
+                    <div class="item-name">Ban Tou (Blue)</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('record-table-jazz')">
+                    <div class="item-preview">🟡</div>
+                    <div class="item-name">African Jazz</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('record-table-pathe')">
+                    <div class="item-preview">🟢</div>
+                    <div class="item-name">Pathé (Green)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-cube-stools">
+            <h3 onclick="toggleCategory('cat-cube-stools')">📦 Cardboard Cube Stools</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('cube-stool-branches')">
+                    <div class="item-preview">🌿</div>
+                    <div class="item-name">Branches Print</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('cube-stool-pattern')">
+                    <div class="item-preview">◼️</div>
+                    <div class="item-name">African Pattern</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('cube-stool-text')">
+                    <div class="item-preview">🔤</div>
+                    <div class="item-name">Text Print</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('cube-stool-benin')">
+                    <div class="item-preview">🗿</div>
+                    <div class="item-name">Benin Art</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-poufs">
+            <h3 onclick="toggleCategory('cat-poufs')">🧶 African Print Poufs</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('pouf-leopard')">
+                    <div class="item-preview">🐆</div>
+                    <div class="item-name">Leopard Print</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('pouf-wax-blue')">
+                    <div class="item-preview">💙</div>
+                    <div class="item-name">Wax Blue</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('pouf-wax-pink')">
+                    <div class="item-preview">💗</div>
+                    <div class="item-name">Wax Pink</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('pouf-kente')">
+                    <div class="item-preview">💛</div>
+                    <div class="item-name">Kente</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('pouf-mudcloth')">
+                    <div class="item-preview">🤎</div>
+                    <div class="item-name">Mudcloth</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-sculptures">
+            <h3 onclick="toggleCategory('cat-sculptures')">🗿 African Sculptures</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('sculpture-benin-head')">
+                    <div class="item-preview">👑</div>
+                    <div class="item-name">Benin Head</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('sculpture-wood')">
+                    <div class="item-preview">🪵</div>
+                    <div class="item-name">Wood Figure</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('pottery-african')">
+                    <div class="item-preview">🏺</div>
+                    <div class="item-name">African Pottery</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-seating">
+            <h3 onclick="toggleCategory('cat-seating')">Seating - Bean Bags & Cushions</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('beanbag-cream')">
+                    <div class="item-preview">🤍</div>
+                    <div class="item-name">Cream Bean Bag</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('beanbag-orange')">
+                    <div class="item-preview">🧡</div>
+                    <div class="item-name">Orange Bean Bag</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('beanbag-magenta')">
+                    <div class="item-preview">💗</div>
+                    <div class="item-name">Magenta Bean Bag</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('beanbag-teal')">
+                    <div class="item-preview">💚</div>
+                    <div class="item-name">Teal Bean Bag</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('cushion-ethnic-orange')">
+                    <div class="item-preview">🟠</div>
+                    <div class="item-name">Ethnic Orange</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('cushion-ethnic-burgundy')">
+                    <div class="item-preview">🟤</div>
+                    <div class="item-name">Ethnic Burgundy</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('cushion-velvet-teal')">
+                    <div class="item-preview">🩵</div>
+                    <div class="item-name">Velvet Teal</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('cushion-round-green')">
+                    <div class="item-preview">🟢</div>
+                    <div class="item-name">Round Green</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('cushion-pebble-gray')">
+                    <div class="item-preview">⚪</div>
+                    <div class="item-name">Pebble Gray</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('mattress-ochre')">
+                    <div class="item-preview">🟨</div>
+                    <div class="item-name">Tufted Mattress</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('sofa-olive')">
+                    <div class="item-preview">🛋️</div>
+                    <div class="item-name">Olive Velvet Sofa</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('armchair-pink')">
+                    <div class="item-preview">🪑</div>
+                    <div class="item-name">Pink Armchair</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-tables">
+            <h3 onclick="toggleCategory('cat-tables')">Tables</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('table-display')">
+                    <div class="item-preview">🪵</div>
+                    <div class="item-name">Display Table</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('table-coffee')">
+                    <div class="item-preview">☕</div>
+                    <div class="item-name">Coffee Table</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('table-side')">
+                    <div class="item-preview">🟡</div>
+                    <div class="item-name">Side Table</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('bench-wood')">
+                    <div class="item-preview">🪑</div>
+                    <div class="item-name">Wood Bench</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-storage">
+            <h3 onclick="toggleCategory('cat-storage')">Book Displays & Storage</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('bookcase-wall')">
+                    <div class="item-preview">📚</div>
+                    <div class="item-name">Wall Bookcase</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('book-cubby')">
+                    <div class="item-preview">📦</div>
+                    <div class="item-name">Book Cubby</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('magazine-rack')">
+                    <div class="item-preview">📰</div>
+                    <div class="item-name">Magazine Rack</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('book-stack')">
+                    <div class="item-preview">📚</div>
+                    <div class="item-name">Book Stack</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('display-pink')">
+                    <div class="item-preview">📕</div>
+                    <div class="item-name">Pink Display</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('shelf-leaning')">
+                    <div class="item-preview">📖</div>
+                    <div class="item-name">Leaning Shelf</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-rugs">
+            <h3 onclick="toggleCategory('cat-rugs')">Rugs & Textiles - Layered</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('rug-persian-red')">
+                    <div class="item-preview">🟥</div>
+                    <div class="item-name">Persian Red</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('rug-persian-cream')">
+                    <div class="item-preview">⬜</div>
+                    <div class="item-name">Persian Cream</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('rug-natte-african')">
+                    <div class="item-preview">🇸🇳</div>
+                    <div class="item-name">Natte Plastique</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('rug-checkered-pink')">
+                    <div class="item-preview">🩷</div>
+                    <div class="item-name">Checkered Pink</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('rug-checkered-teal')">
+                    <div class="item-preview">🩵</div>
+                    <div class="item-name">Checkered Teal</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('rug-wax-yellow')">
+                    <div class="item-preview">🟡</div>
+                    <div class="item-name">Wax Print Yellow</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('rug-geometric-bw')">
+                    <div class="item-preview">⬛</div>
+                    <div class="item-name">Geometric B&W</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('tablecloth-tiedye')">
+                    <div class="item-preview">🎨</div>
+                    <div class="item-name">Tie-Dye Cloth</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-lighting">
+            <h3 onclick="toggleCategory('cat-lighting')">Lighting & Hanging</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('lamp-ethiopian')">
+                    <div class="item-preview">🏺</div>
+                    <div class="item-name">Ethiopian Lamp</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('lamp-beaded')">
+                    <div class="item-preview">✨</div>
+                    <div class="item-name">Beaded Lamp</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('disco-ball')">
+                    <div class="item-preview">🪩</div>
+                    <div class="item-name">Disco Ball</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('disco-ball-cluster')">
+                    <div class="item-preview">🪩🪩</div>
+                    <div class="item-name">Disco Cluster</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('light-string')">
+                    <div class="item-preview">💡</div>
+                    <div class="item-name">String Lights</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('lantern-paper')">
+                    <div class="item-preview">🏮</div>
+                    <div class="item-name">Paper Lantern</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-plants">
+            <h3 onclick="toggleCategory('cat-plants')">Plants & African Decor</h3>
+            <div class="item-grid">
+                <div class="item-card" onclick="selectFurniture('plant-palm')">
+                    <div class="item-preview">🌴</div>
+                    <div class="item-name">Palm Plant</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('plant-hanging')">
+                    <div class="item-preview">🌿</div>
+                    <div class="item-name">Hanging Plant</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('plant-pothos')">
+                    <div class="item-preview">🍃</div>
+                    <div class="item-name">Pothos Vine</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('basket-woven')">
+                    <div class="item-preview">🧺</div>
+                    <div class="item-name">Woven Basket</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('pottery-african')">
+                    <div class="item-preview">🏺</div>
+                    <div class="item-name">African Pottery</div>
+                </div>
+                <div class="item-card" onclick="selectFurniture('sculpture-wood')">
+                    <div class="item-preview">🗿</div>
+                    <div class="item-name">Wood Sculpture</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-wallart">
+            <h3 onclick="toggleCategory('cat-wallart')">Wall Art - Afrikadaa</h3>
+            <div class="item-grid">
+                <div class="item-card art-item-card" onclick="selectFurniture('poster-afrikadaa-1')">
+                    <div class="item-preview">🖼️</div>
+                    <div class="item-name">Afrikadaa Cover #1</div>
+                </div>
+                <div class="item-card art-item-card" onclick="selectFurniture('poster-afrikadaa-2')">
+                    <div class="item-preview">🖼️</div>
+                    <div class="item-name">Afrikadaa Cover #2</div>
+                </div>
+                <div class="item-card art-item-card" onclick="selectFurniture('poster-afrikadaa-3')">
+                    <div class="item-preview">🖼️</div>
+                    <div class="item-name">African Contemporary</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-wallart2">
+            <h3 onclick="toggleCategory('cat-wallart2')">Wall Art - Coolhunt Paris</h3>
+            <div class="item-grid">
+                <div class="item-card art-item-card" onclick="selectFurniture('poster-coolhunt-1')">
+                    <div class="item-preview">📷</div>
+                    <div class="item-name">Fashion Photo</div>
+                </div>
+                <div class="item-card art-item-card" onclick="selectFurniture('poster-coolhunt-2')">
+                    <div class="item-preview">🎨</div>
+                    <div class="item-name">Street Art Print</div>
+                </div>
+                <div class="item-card art-item-card" onclick="selectFurniture('poster-coolhunt-3')">
+                    <div class="item-preview">🖌️</div>
+                    <div class="item-name">Design Print</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-category" id="cat-activist">
+            <h3 onclick="toggleCategory('cat-activist')">Wall Art - Activist</h3>
+            <div class="item-grid">
+                <div class="item-card art-item-card" onclick="selectFurniture('poster-activist-1')">
+                    <div class="item-preview">WE WANT TO LIVE FREE</div>
+                    <div class="item-name">Live Free Banner</div>
+                </div>
+                <div class="item-card art-item-card" onclick="selectFurniture('poster-activist-2')">
+                    <div class="item-preview">SOMOS PERSONAS</div>
+                    <div class="item-name">Somos Personas</div>
+                </div>
+                <div class="item-card art-item-card" onclick="selectFurniture('poster-activist-3')">
+                    <div class="item-preview">✊</div>
+                    <div class="item-name">Resistance Art</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="decorator-actions">
+            <button class="decorator-action-btn danger" onclick="resetLayout()">🔄 Clear All</button>
+        </div>
+
+        <div class="decorator-help">
+            <strong>How to use:</strong><br>
+            • Drag items from library → drop in 3D view<br>
+            • Or click item, then click in room to place<br>
+            • Drag 3D files (GLB/OBJ) from Finder → drop on canvas<br>
+            • Click placed items to select, then drag to move<br>
+            • Use controls above for rotate/delete
+        </div>
+    </div>
+
+
+    <!-- Mobile Footer Actions - Only visible on mobile -->
+    <div id="mobile-footer-actions">
+        <button onclick="captureScreenshot()" aria-label="Capture">📷</button>
+        <button onclick="toggleMoodboard()" aria-label="Mood Board">🎨</button>
+        <button onclick="toggleDecorator()" aria-label="Decorator">🛋️</button>
+        <button onclick="openRenderModal()" aria-label="AI Render">✨</button>
+        <button onclick="toggleAdminLogin()" aria-label="Admin">🔐</button>
+    </div>
+</body>
+</html>
